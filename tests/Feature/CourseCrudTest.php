@@ -1,0 +1,135 @@
+<?php
+
+use App\Models\Course;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+test('courses index displays courses and empty state', function () {
+    $this->get('/courses')
+        ->assertOk()
+        ->assertSee('No courses found.');
+
+    $course = Course::create([
+        'name' => 'Full Stack Web Development',
+        'description' => 'Learn Laravel and modern frontend.',
+        'duration' => 12,
+        'fee' => 15000.00,
+        'difficulty' => 'Medium',
+        'is_active' => true,
+    ]);
+
+    $this->get('/courses')
+        ->assertOk()
+        ->assertSee($course->name)
+        ->assertSee('Medium')
+        ->assertSee('Yes');
+});
+
+test('course create page renders form', function () {
+    $this->get('/courses/create')
+        ->assertOk()
+        ->assertSee('Create Course')
+        ->assertSee('name="name"', false)
+        ->assertSee('name="duration"', false)
+        ->assertSee('name="fee"', false)
+        ->assertSee('name="difficulty"', false)
+        ->assertSee('name="is_active"', false);
+});
+
+test('course can be created and validated', function () {
+    $this->post('/courses', [
+        'name' => '',
+        'duration' => 0,
+        'fee' => -5,
+        'difficulty' => 'Impossible',
+    ])->assertSessionHasErrors(['name', 'duration', 'fee', 'difficulty']);
+
+    $response = $this->post('/courses', [
+        'name' => 'Database Systems',
+        'description' => 'Relational databases and SQL.',
+        'duration' => 8,
+        'fee' => 12500.50,
+        'difficulty' => 'Easy',
+        'is_active' => '1',
+    ]);
+
+    $response->assertRedirect('/courses')
+        ->assertSessionHas('success', 'Course Database Systems created successfully!');
+
+    $this->assertDatabaseHas('courses', [
+        'name' => 'Database Systems',
+        'duration' => 8,
+        'difficulty' => 'Easy',
+        'is_active' => 1,
+    ]);
+});
+
+test('course detail page shows course or 404', function () {
+    $course = Course::create([
+        'name' => 'Cloud Architecture',
+        'description' => 'Deploying scalable apps.',
+        'duration' => 10,
+        'fee' => 20000.00,
+        'difficulty' => 'Hard',
+        'is_active' => false,
+    ]);
+
+    $this->get("/courses/{$course->id}")
+        ->assertOk()
+        ->assertSee('Cloud Architecture')
+        ->assertSee('Hard')
+        ->assertSee('No');
+
+    $this->get('/courses/99999')->assertNotFound();
+});
+
+test('course can be updated including inactive toggle', function () {
+    $course = Course::create([
+        'name' => 'Intro to PHP',
+        'description' => 'Basics of PHP',
+        'duration' => 4,
+        'fee' => 5000.00,
+        'difficulty' => 'Easy',
+        'is_active' => true,
+    ]);
+
+    $this->get("/courses/{$course->id}/edit")
+        ->assertOk()
+        ->assertSee('Edit Course')
+        ->assertSee('Intro to PHP');
+
+    $this->put("/courses/{$course->id}", [
+        'name' => 'Advanced PHP',
+        'description' => 'OOP and Laravel',
+        'duration' => 6,
+        'fee' => 8500.00,
+        'difficulty' => 'Medium',
+        'is_active' => '0',
+    ])->assertRedirect("/courses/{$course->id}")
+        ->assertSessionHas('success', 'Course updated successfully!');
+
+    $this->assertDatabaseHas('courses', [
+        'id' => $course->id,
+        'name' => 'Advanced PHP',
+        'duration' => 6,
+        'difficulty' => 'Medium',
+        'is_active' => 0,
+    ]);
+});
+
+test('course can be deleted', function () {
+    $course = Course::create([
+        'name' => 'Temporary Course',
+        'duration' => 2,
+        'fee' => 1000.00,
+        'difficulty' => 'Easy',
+        'is_active' => true,
+    ]);
+
+    $this->delete("/courses/{$course->id}")
+        ->assertRedirect('/courses')
+        ->assertSessionHas('success', 'Course deleted successfully!');
+
+    $this->assertDatabaseMissing('courses', ['id' => $course->id]);
+});
