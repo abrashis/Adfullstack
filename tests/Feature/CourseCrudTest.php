@@ -22,6 +22,7 @@ test('courses index displays courses and empty state', function () {
     $this->get('/courses')
         ->assertOk()
         ->assertSee($course->name)
+        ->assertSee('15,000.00')
         ->assertSee('Medium')
         ->assertSee('Yes');
 });
@@ -132,4 +133,12 @@ test('course can be deleted', function () {
         ->assertSessionHas('success', 'Course deleted successfully!');
 
     $this->assertDatabaseMissing('courses', ['id' => $course->id]);
+});
+
+test('course create renders shared validation errors partial on invalid input', function () {
+    $this->from(route('courses.create'))
+        ->followingRedirects()
+        ->post(route('courses.store'), [])
+        ->assertOk()
+        ->assertSee('Please fix the following errors:');
 });

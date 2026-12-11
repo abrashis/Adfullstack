@@ -99,7 +99,8 @@ test('student can be updated ignoring own unique email', function () {
     $this->get("/students/{$student->id}/edit")
         ->assertOk()
         ->assertSee('Edit Student')
-        ->assertSee('david@example.com');
+        ->assertSee('david@example.com')
+        ->assertSee('value="2001-08-03"', false);
 
     // Updating with another student's email fails
     $this->put("/students/{$student->id}", [
@@ -138,4 +139,42 @@ test('student can be deleted', function () {
         ->assertSessionHas('success', 'Student deleted successfully!');
 
     $this->assertDatabaseMissing('students', ['id' => $student->id]);
+});
+
+test('student detail formats date of birth and calculates age', function () {
+    $this->travelTo('2026-12-11');
+
+    $withDob = Student::create([
+        'name' => 'Grace Hopper',
+        'email' => 'grace@example.com',
+        'phone' => '9800000008',
+        'date_of_birth' => '2000-01-15',
+    ]);
+
+    $withoutDob = Student::create([
+        'name' => 'Alan Turing',
+        'email' => 'alan@example.com',
+        'phone' => '9800000009',
+        'date_of_birth' => null,
+    ]);
+
+    expect($withDob->age)->toBe(26)
+        ->and($withoutDob->age)->toBeNull();
+
+    $this->get(route('students.show', $withDob))
+        ->assertOk()
+        ->assertSee('15 Jan 2000')
+        ->assertSee('26');
+
+    $this->get(route('students.show', $withoutDob))
+        ->assertOk()
+        ->assertSee('Not available');
+});
+
+test('student create renders shared validation errors partial on invalid input', function () {
+    $this->from(route('students.create'))
+        ->followingRedirects()
+        ->post(route('students.store'), [])
+        ->assertOk()
+        ->assertSee('Please fix the following errors:');
 });
