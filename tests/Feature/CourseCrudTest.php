@@ -1,16 +1,21 @@
 <?php
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 test('courses index displays courses and empty state', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
     $this->get('/courses')
         ->assertOk()
         ->assertSee('No courses found.');
 
     $course = Course::create([
+        'user_id' => $user->id,
         'name' => 'Full Stack Web Development',
         'description' => 'Learn Laravel and modern frontend.',
         'duration' => 12,
@@ -28,6 +33,8 @@ test('courses index displays courses and empty state', function () {
 });
 
 test('course create page renders form', function () {
+    $this->actingAs(User::factory()->create());
+
     $this->get('/courses/create')
         ->assertOk()
         ->assertSee('Create Course')
@@ -39,6 +46,9 @@ test('course create page renders form', function () {
 });
 
 test('course can be created and validated', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
     $this->post('/courses', [
         'name' => '',
         'duration' => 0,
@@ -59,6 +69,7 @@ test('course can be created and validated', function () {
         ->assertSessionHas('success', 'Course Database Systems created successfully!');
 
     $this->assertDatabaseHas('courses', [
+        'user_id' => $user->id,
         'name' => 'Database Systems',
         'duration' => 8,
         'difficulty' => 'Easy',
@@ -67,7 +78,11 @@ test('course can be created and validated', function () {
 });
 
 test('course detail page shows course or 404', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
     $course = Course::create([
+        'user_id' => $user->id,
         'name' => 'Cloud Architecture',
         'description' => 'Deploying scalable apps.',
         'duration' => 10,
@@ -86,7 +101,11 @@ test('course detail page shows course or 404', function () {
 });
 
 test('course can be updated including inactive toggle', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
     $course = Course::create([
+        'user_id' => $user->id,
         'name' => 'Intro to PHP',
         'description' => 'Basics of PHP',
         'duration' => 4,
@@ -120,7 +139,11 @@ test('course can be updated including inactive toggle', function () {
 });
 
 test('course can be deleted', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
     $course = Course::create([
+        'user_id' => $user->id,
         'name' => 'Temporary Course',
         'duration' => 2,
         'fee' => 1000.00,
@@ -136,6 +159,8 @@ test('course can be deleted', function () {
 });
 
 test('course create renders shared validation errors partial on invalid input', function () {
+    $this->actingAs(User::factory()->create());
+
     $this->from(route('courses.create'))
         ->followingRedirects()
         ->post(route('courses.store'), [])
