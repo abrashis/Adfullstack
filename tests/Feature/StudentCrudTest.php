@@ -10,11 +10,7 @@ beforeEach(function () {
     $this->actingAs(User::factory()->create());
 });
 
-test('students index displays students and empty state', function () {
-    $this->get('/students')
-        ->assertOk()
-        ->assertSee('No students found.');
-
+test('students index renders shell without embedding student rows directly', function () {
     $student = Student::create([
         'name' => 'Alice Johnson',
         'email' => 'alice@example.com',
@@ -25,9 +21,20 @@ test('students index displays students and empty state', function () {
 
     $this->get('/students')
         ->assertOk()
-        ->assertSee($student->name)
-        ->assertSee($student->email)
-        ->assertSee($student->phone);
+        ->assertSee('id="student-table-body"', false)
+        ->assertSee('id="student-search"', false)
+        ->assertSee('id="student-pagination"', false)
+        ->assertDontSee($student->email);
+
+    $this->getJson('/students/data')
+        ->assertOk()
+        ->assertJsonPath('current_page', 1)
+        ->assertJsonPath('last_page', 1)
+        ->assertJsonFragment([
+            'name' => 'Alice Johnson',
+            'email' => 'alice@example.com',
+            'phone' => '9800000001',
+        ]);
 });
 
 test('student create page renders form', function () {
