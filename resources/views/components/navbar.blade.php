@@ -1,19 +1,19 @@
-<header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
-    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href="{{ url('/') }}" class="flex items-center gap-2.5 text-slate-900 hover:opacity-90 transition">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-xs">
+<header class="bg-gray-900 text-white">
+    <div class="w-full max-w-6xl mx-auto px-4 py-4 md:px-6 lg:px-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <a href="{{ url('/') }}" class="flex items-center justify-center md:justify-start gap-2.5 text-white hover:opacity-90 transition">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
                 TI
             </span>
             <span class="flex flex-col">
-                <span class="text-sm font-semibold tracking-tight leading-none">Training Institute</span>
-                <span class="text-[11px] text-slate-500 mt-0.5">Management System</span>
+                <span class="text-base font-bold tracking-tight leading-none">Training Institute</span>
+                <span class="text-xs text-gray-300 mt-0.5">Management System</span>
             </span>
         </a>
 
-        <nav class="flex items-center gap-1 sm:gap-2">
+        <nav class="flex flex-wrap items-center justify-center gap-2 md:justify-end">
             <a
                 href="{{ url('/') }}"
-                class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->is('/') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                class="rounded-md px-3 py-2 text-sm font-medium transition {{ request()->is('/') ? 'bg-blue-600 text-white' : 'text-gray-200 hover:bg-gray-800 hover:text-white' }}"
             >
                 Overview
             </a>
@@ -21,19 +21,19 @@
             @auth
                 <a
                     href="{{ route('students.index') }}"
-                    class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('students.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                    class="rounded-md px-3 py-2 text-sm font-medium transition {{ request()->routeIs('students.*') ? 'bg-blue-600 text-white' : 'text-gray-200 hover:bg-gray-800 hover:text-white' }}"
                 >
                     Students
                 </a>
                 <a
                     href="{{ route('courses.index') }}"
-                    class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('courses.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                    class="rounded-md px-3 py-2 text-sm font-medium transition {{ request()->routeIs('courses.*') ? 'bg-blue-600 text-white' : 'text-gray-200 hover:bg-gray-800 hover:text-white' }}"
                 >
                     Courses
                 </a>
 
-                <span class="hidden sm:inline-block mx-1 h-5 w-px bg-slate-200" aria-hidden="true"></span>
-                <span class="hidden md:inline-block px-2 text-xs font-medium text-slate-500">
+                <span class="hidden lg:inline-block mx-1 h-5 w-px bg-gray-700" aria-hidden="true"></span>
+                <span class="hidden lg:inline-block px-2 text-xs text-gray-300">
                     {{ auth()->user()->name }} ({{ auth()->user()->role }})
                 </span>
 
@@ -41,7 +41,7 @@
                     @csrf
                     <button
                         type="submit"
-                        class="rounded-lg px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+                        class="rounded-md px-3 py-2 text-sm font-medium text-gray-200 hover:bg-gray-800 hover:text-white transition cursor-pointer"
                     >
                         Log Out
                     </button>
@@ -51,13 +51,13 @@
             @guest
                 <a
                     href="{{ route('login') }}"
-                    class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('login') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                    class="rounded-md px-3 py-2 text-sm font-medium transition {{ request()->routeIs('login') ? 'bg-blue-600 text-white' : 'text-gray-200 hover:bg-gray-800 hover:text-white' }}"
                 >
                     Login
                 </a>
                 <a
                     href="{{ route('register') }}"
-                    class="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 transition"
+                    class="rounded-md px-3 py-2 text-sm font-medium transition {{ request()->routeIs('register') ? 'bg-blue-600 text-white' : 'text-gray-200 hover:bg-gray-800 hover:text-white' }}"
                 >
                     Register
                 </a>

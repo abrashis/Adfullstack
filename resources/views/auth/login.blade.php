@@ -3,10 +3,10 @@
 @section('title', 'Login')
 
 @section('content')
-    <div class="mx-auto max-w-md">
-        <div class="mb-6">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sign in to your account</h1>
-            <p class="mt-1 text-sm text-slate-600">Enter your credentials to manage courses and students.</p>
+    <div class="w-full max-w-md mx-auto">
+        <div class="mb-6 text-center">
+            <h1 class="text-2xl font-bold text-gray-900">Sign in to your account</h1>
+            <p class="mt-1 text-sm text-gray-600">Enter your credentials to manage courses and students.</p>
         </div>
 
         @include('partials.errors')
@@ -14,57 +14,48 @@
         <form
             action="{{ route('login.attempt') }}"
             method="POST"
-            class="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+            class="space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
         >
             @csrf
 
-            <div>
-                <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value="{{ old('email') }}"
-                    required
-                    autofocus
-                    autocomplete="email"
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                >
-            </div>
+            <x-form-input
+                label="Email"
+                name="email"
+                type="email"
+                required
+                autofocus
+                autocomplete="email"
+            />
 
-            <div>
-                <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    required
-                    autocomplete="current-password"
-                    class="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                >
-            </div>
+            <x-form-input
+                label="Password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+            />
 
-            <div class="flex items-center justify-between pt-1">
-                <label for="remember" class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label for="remember" class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                     <input
                         type="checkbox"
                         id="remember"
                         name="remember"
                         value="1"
                         {{ old('remember') ? 'checked' : '' }}
-                        class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     >
                     Remember me
                 </label>
 
-                <a href="{{ route('register') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                <a href="{{ route('register') }}" class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline">
                     Need an account?
                 </a>
             </div>
 
             <button
                 type="submit"
-                class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 transition cursor-pointer"
+                class="w-full inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition cursor-pointer"
             >
                 Login
             </button>

@@ -1,6 +1,6 @@
-# Training Institute Management System — Week 1 to Week 5 Guide
+# Training Institute Management System — Week 1 to Week 6 Guide
 
-This guide summarizes the evolution of the Laravel Training Institute application across branches `week1`, `week2`, `week3`, `week4`, and `week5`, along with commands to run and verify the app locally.
+This guide summarizes the evolution of the Laravel Training Institute application across branches `week1`, `week2`, `week3`, `week4`, `week5`, and `week6`, along with commands to run and verify the app locally.
 
 ---
 
@@ -11,7 +11,8 @@ week1 (0f8741c -> d9f0fed)   Initial Laravel setup + route-closure CRUD
   └── week2 (29daa59)        Full MVC refactor (Controllers, Form Requests, Views)
         ├── week3 (89cddc4)  REST API + Laravel Sanctum + API Resources
         └── week4 (acd99e4)  Web Auth (Login/Register/Logout), Roles, Ownership & Gates
-              └── week5      Live Course Search, Fetch API, Debounce, AbortController & Student Pagination
+              └── week5 (8a2ad9c)  Live Course Search, Fetch API, Debounce, AbortController & Student Pagination
+                    └── week6      Tailwind CSS v4 Styling, Reusable Blade Components & Mobile-First UI
 ```
 
 > **Note:** Both `week3` and `week4` branch from `week2` (`29daa59`): `week3` extends the MVC app with a JSON REST API, while `week4` extends the MVC web app with session authentication, role-based access control, and Gate authorization.
@@ -128,26 +129,92 @@ week1 (0f8741c -> d9f0fed)   Initial Laravel setup + route-closure CRUD
 
 ---
 
-## Running & Testing Locally (Week 5)
+## Workshop 6 — Styling a Laravel Application with Tailwind CSS (`week6`)
+
+**Branched from:** `week5` (`8a2ad9c`) *(renamed from `Workshop6` to match the `week1`–`week5` branch naming convention)*
+
+### Goal & Scope
+Improve the visual appearance and mobile-first responsiveness of the Training Institute Management System using **Tailwind CSS v4** utility classes and reusable Blade components, **without changing any backend logic, controllers, models, migrations, routes, or JavaScript functionality**.
+
+### Differences Between the Workshop 6 Sheet and This Project
+- Layout lives at `resources/views/layouts/app.blade.php` using `@extends` / `@yield('content')` (kept in place instead of moving to `components/layouts/app.blade.php` with `{{ $slot }}`).
+- Course and student views live under singular folders `resources/views/course/` and `resources/views/student/` (kept in place to match existing controllers).
+- Reusable `footer`, `alert`, `form-input`, `form-select`, and `form-textarea` components were missing and were created under `resources/views/components/`.
+- No legacy `btn` CSS classes existed; consistent primary (`bg-blue-600`) and secondary (`border-gray-300 bg-white`) Tailwind button styles were applied throughout.
+- `resources/css/app.css` already used Tailwind CSS v4 with `@tailwindcss/vite`; no `tailwind.config.js` was created.
+
+### What Changed (Tasks 1–10)
+- **Task 1 — Tailwind CSS Configuration:**
+  - Updated `resources/css/app.css` to `@import "tailwindcss";` plus the two `@source` lines for Laravel's pagination templates and compiled Blade views (each on one line).
+  - Updated `resources/views/layouts/app.blade.php` to load `@vite(['resources/css/app.css', 'resources/js/app.js'])` directly in `<head>` (preserving the CSRF meta tag).
+- **Task 2 — Shared Application Layout (`resources/views/layouts/app.blade.php`):**
+  - Styled `<body>` with `min-h-screen flex flex-col bg-gray-50 text-gray-900 antialiased` and `<main>` with `flex-1 w-full max-w-6xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8`.
+- **Task 3 — Navigation Bar & Footer:**
+  - Updated `resources/views/components/navbar.blade.php` to a dark responsive navbar (`bg-gray-900 text-white`, `flex flex-col gap-3 md:flex-row md:items-center md:justify-between`) with hover states, active route highlights (`bg-blue-600 text-white`), wrapped links on small screens, and a matching **Log Out** button. Preserved `@auth`, `@guest`, `request()->is('/')`, `request()->routeIs(...)`, and the CSRF logout form.
+  - Created `resources/views/components/footer.blade.php` with a light background (`bg-white`), subtle top border (`border-t border-gray-200`), muted text (`text-gray-500`), consistent padding, and centred text. Stays pinned to the bottom via `min-h-screen flex flex-col` and `flex-1` on `<main>`.
+- **Task 4 — Alerts & Consistent Buttons:**
+  - Created `resources/views/components/alert.blade.php` (`border-green-200 bg-green-50 text-green-800 rounded-md px-4 py-3`) preserving `session('success')`.
+  - Updated `resources/views/partials/errors.blade.php` to matching red alert styling (`border-red-200 bg-red-50 text-red-700`), preserving `Please fix the following errors:`.
+  - Standardized primary buttons (`bg-blue-600 text-white hover:bg-blue-700`) and secondary buttons (`border-gray-300 bg-white text-gray-700 hover:bg-gray-50`) across all views.
+- **Task 5 — Reusable Form Components & Form Pages:**
+  - Created `resources/views/components/form-input.blade.php`, `resources/views/components/form-select.blade.php`, and `resources/views/components/form-textarea.blade.php` with stacked labels, full-width bordered inputs, blue focus rings, `old()` value support (never echoing passwords), `$attributes->merge(...)`, and inline `@error($name)` red validation messages.
+  - Updated `course/create.blade.php`, `course/edit.blade.php`, `student/create.blade.php`, and `student/edit.blade.php` to use these components inside white rounded panels (`max-w-2xl mx-auto`) with mobile-friendly stacked-to-row action buttons (`flex-col-reverse gap-3 md:flex-row md:justify-end`).
+- **Task 6 — Course & Student Listings:**
+  - Updated `course/list.blade.php` and `student/list.blade.php` with responsive header rows, white table panels, `overflow-x-auto` containers, `table class="w-full min-w-[600px] text-left text-sm"`, muted `bg-gray-50` headers, row borders and hover highlights, and consistent `whitespace-nowrap` action buttons (**View**, **Edit**, **Delete**).
+  - Updated both inline Fetch API row builders (`buildTableRow` and `renderStudents`) to match the Blade table classes while keeping all IDs, CSRF tokens, `escapeHtml`, debouncing, `AbortController`, and pagination logic untouched.
+- **Task 7 — Course & Student Detail Pages:**
+  - Updated `course/detail.blade.php` and `student/detail.blade.php` to white cards using a mobile-first `<dl class="grid grid-cols-1 gap-4 md:grid-cols-2">`, muted uppercase labels, prominent values, full-width description/address (`md:col-span-2`), and consistent **Back** / **Edit** action bars.
+- **Task 8 — Authentication Pages:**
+  - Updated `auth/login.blade.php` and `auth/register.blade.php` as centred `w-full max-w-md mx-auto` white cards reusing `<x-form-input>`, full-width blue submit buttons, and styled links between Login and Register.
+- **Task 9 — Responsive Review:**
+  - Applied mobile-first unprefixed classes across every view with `md:` and `lg:` enhancements, `flex-wrap` navigation, `overflow-x-auto` tables, `break-words` on student emails, and stacked mobile button groups to avoid horizontal overflow.
+- **Task 10 — Testing Checklist & Report:**
+  - Automated verification passed: `npm run build` (`app-DzMRMO40.css`, 65.71 kB) and `php artisan test --compact` (**37 passed, 256 assertions**).
+  - Manual browser verification across mobile (375px), tablet (768px), and desktop (1280px+) widths plus valid/invalid form submissions is tracked in the testing checklist in `Workshop_6_Report.docx` (with labelled placeholders for screenshots).
+
+---
+
+## Running & Testing Locally (Workshop 6)
 
 ```powershell
-# 1. Switch to week5
-git checkout week5
+# 1. Switch to week6 (create it from your committed branch if it does not exist yet)
+git checkout week6
+# First time: git checkout -b week6
 
-# 2. Install dependencies & run migrations + admin seeder
+# 2. Install dependencies & run migrations + seeders if required
 composer install
+npm install
 php artisan migrate
 php artisan db:seed
 
 # 3. Run the automated Pest test suite
 php artisan test --compact
 
-# 4. Start the local development server
-php artisan serve --host=127.0.0.1 --port=8000
+# 4. Run Laravel + Vite + queue together with Composer (recommended)
+composer run dev
+
+# Or run them in two separate terminals:
+# Terminal 1: npm run dev
+# Terminal 2: php artisan serve
+```
+
+### Workshop 6 Git Submission Commands
+
+```powershell
+git add .
+git commit -m "Add Tailwind CSS styling to application"
+
+# First push of the week6 branch (sets upstream):
+git push -u origin week6
+
+# Subsequent pushes:
+git push
 ```
 
 Open `http://127.0.0.1:8000` in your browser:
 - Register a regular user at `/register` or log in as the seeded admin (`admin@example.com` / `Admin@123`) at `/login`.
 - Unauthenticated visits to `/courses`, `/courses/search`, `/students`, or `/students/data` automatically redirect to `/login`.
-- On `/courses`, type in **Search Courses** to verify debounced Fetch search, `No courses found.` empty state, and clearing search.
-- On `/students`, verify the initial Fetch load of page 1, **Previous**/**Next** pagination controls, and debounced search starting from page 1.
+- On `/courses`, verify the styled table, horizontal scroll on narrow screens, and debounced Fetch search (`No courses found.` empty state).
+- On `/students`, verify the styled table, initial Fetch load of page 1, **Previous**/**Next** pagination controls, and debounced search starting from page 1.
+- On create/edit and auth forms, test both valid submissions (green `<x-alert />` success banner) and invalid submissions (red `partials/errors.blade.php` banner and inline `@error` messages).
+- Inspect mobile (`~375px`), tablet (`~768px`), and desktop (`~1280px+`) widths in browser DevTools to confirm there is no unwanted horizontal page overflow.
